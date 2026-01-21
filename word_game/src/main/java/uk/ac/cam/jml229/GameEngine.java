@@ -2,6 +2,8 @@ package uk.ac.cam.jml229;
 
 import java.awt.Point;
 import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.Set;
 import java.util.List;
 
 import uk.ac.cam.jml229.grid.*;
@@ -9,11 +11,13 @@ import uk.ac.cam.jml229.grid.*;
 public class GameEngine {
   private final Grid grid;
   private final List<Tile> currentSelection;
+  private final Set<String> foundWords;
   private int score;
 
   public GameEngine(Grid grid) {
     this.grid = grid;
     this.currentSelection = new ArrayList<>();
+    this.foundWords = new HashSet<>();
     this.score = 0;
   }
 
@@ -61,16 +65,32 @@ public class GameEngine {
     return Math.abs(p1.x - p2.x) <= 1 && Math.abs(p1.y - p2.y) <= 1;
   }
 
-  public boolean submitWord() {
+  public void submitWord() throws GameException {
     String word = getCurrentWord();
 
-    // Use the Singleton Dictionary instance
-    if (Dictionary.getInstance().contains(word)) {
-      calculateScore(word);
-      clearSelection();
-      return true;
+    if (word.length() < 2) {
+      throw new GameException("Word is too short!");
     }
-    return false;
+
+    if (foundWords.contains(word)) {
+      clearSelection();
+      throw new GameException("You already found this word!");
+    }
+
+    if (!Dictionary.getInstance().contains(word)) {
+      throw new GameException("Not a valid word!");
+    }
+
+    // Success!
+    foundWords.add(word);
+
+    // Mark all selected tiles as used
+    for (Tile t : currentSelection) {
+      t.setUsed(true);
+    }
+
+    calculateScore(word);
+    clearSelection();
   }
 
   private void calculateScore(String word) {

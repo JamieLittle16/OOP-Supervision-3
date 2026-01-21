@@ -12,6 +12,7 @@ public class Tile {
   private char letter;
   private int value;
   private boolean active;
+  private boolean used; // (Changed since temp)
 
   /**
    * Creates a Tile with a given letter and value.
@@ -25,6 +26,7 @@ public class Tile {
     this.letter = letter;
     this.value = value;
     active = false;
+    used = false; // (Added since temp)
   }
 
   /**
@@ -62,6 +64,14 @@ public class Tile {
    */
   public boolean checkActive() {
     return active;
+  }
+
+  public void setUsed(boolean used) {
+    this.used = used;
+  }
+
+  public boolean isUsed() {
+    return used;
   }
 
   @Override

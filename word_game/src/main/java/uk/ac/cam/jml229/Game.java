@@ -58,11 +58,11 @@ public class Game extends JPanel {
       public void actionPerformed(ActionEvent actionEvent) {
         Tile source = (Tile) actionEvent.getSource();
         try {
-          // Delegate logic to engine [cite: 662]
+          // Delegate logic to engine
           engine.toggleTile(source);
           updateVisuals();
         } catch (GameException e) {
-          // Handle logic errors by showing a popup [cite: 1290]
+          // Handle logic errors by showing a popup
           JOptionPane.showMessageDialog(frame, e.getMessage(), "Warning", JOptionPane.WARNING_MESSAGE);
         }
       }
@@ -70,16 +70,18 @@ public class Game extends JPanel {
 
     // Action Listener for Submit
     submitButton.addActionListener(e -> {
-      if (engine.submitWord()) {
+      try {
+        engine.submitWord();
+
         scoreLabel.setText("Score: " + engine.getScore());
         JOptionPane.showMessageDialog(frame, "Word Accepted!");
-      } else {
-        JOptionPane.showMessageDialog(frame, "Invalid Word!", "Error", JOptionPane.ERROR_MESSAGE);
+
+      } catch (GameException ex) {
+        JOptionPane.showMessageDialog(frame, ex.getMessage(), "Invalid Word", JOptionPane.WARNING_MESSAGE);
       }
       updateVisuals();
     });
-
-    // 6. Frame Layout
+    // Frame Layout
     frame.getContentPane().setLayout(new BorderLayout());
     frame.getContentPane().add(gui, BorderLayout.CENTER);
     frame.getContentPane().add(controls, BorderLayout.SOUTH);
@@ -97,7 +99,15 @@ public class Game extends JPanel {
     // Reset all tiles to default
     for (int y = 0; y < grid.height(); y++) {
       for (int x = 0; x < grid.width(); x++) {
-        gui.setTileBackground(new Point(x, y), Color.white);
+        Point p = new Point(x, y);
+        Tile t = grid.tileAt(p);
+
+        // Colour logic
+        if (t.isUsed()) {
+          gui.setTileBackground(p, Color.LIGHT_GRAY); // Grey out used tiles
+        } else {
+          gui.setTileBackground(p, Color.WHITE); // Standard unused tiles
+        }
       }
     }
 
